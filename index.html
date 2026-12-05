@@ -82,12 +82,46 @@
   </svg>
 
   <!-- ============ LOADER ============ -->
-  <div class="loader" id="loader" aria-hidden="true">
+  <div class="loader" id="loader" aria-hidden="true" data-lenis-prevent>
     <div class="loader__inner">
       <svg class="loader__logo"><use href="#logo"/></svg>
       <div class="loader__count"><span id="loaderNum">০</span></div>
       <p class="loader__label">রজতজয়ন্তী বর্ষ উদযাপন</p>
       <div class="loader__bar"><span id="loaderBar"></span></div>
+    </div>
+
+    <!-- Entry card: shown after the count finishes. The tap on the button starts the music. -->
+    <div class="gate" hidden>
+      <div class="gate__poster">
+        <div class="gate__poster-frame"><img src="assets/poster.jpg" width="900" height="1200" alt="রজতজয়ন্তী অনুষ্ঠানের পোস্টার"></div>
+        <!-- same white রজতজয়ন্তী stamp as in the Silver Jubilee section -->
+        <span class="jubilee__stamp gate__stamp" aria-hidden="true">
+          <svg class="jubilee__stamp-ring" viewBox="0 0 200 200">
+            <text class="jubilee__stamp-text"><textPath href="#circlePath" textLength="482" lengthAdjust="spacing">SILVER JUBILEE ✦ TWENTY-FIVE YEARS ✦ </textPath></text>
+          </svg>
+          <img src="assets/logo1.jpg" width="1280" height="1009" alt="">
+          <span class="jubilee__stamp-label">রজতজয়ন্তী</span>
+        </span>
+      </div>
+
+      <div class="gate__info">
+        <p class="gate__eyebrow"><span class="en">A Silver Jubilee Celebration</span></p>
+        <h2 class="gate__title">সৃজনী কলা অ্যাকাডেমী<small>রজতজয়ন্তী বর্ষ উদযাপন</small></h2>
+        <div class="gate__schools">
+          <p class="gate__schools-label">সহযোগিতায়</p>
+          <p class="gate__schools-names"><span>কাব্যকথা</span><i aria-hidden="true">✦</i><span>ঐকতান</span></p>
+        </div>
+        <p class="gate__artist"><small>প্রশিক্ষণে ও একক আবৃত্তিতে</small>শ্রীমতী ব্রততী বন্দ্যোপাধ্যায়</p>
+        <ul class="gate__list">
+          <li><svg aria-hidden="true"><use href="#i-ticket"/></svg><span><small>একক আবৃত্তি সন্ধ্যা</small>২৬ ডিসেম্বর · সন্ধ্যা ৬টা · বিধানমঞ্চ</span></li>
+          <li><svg aria-hidden="true"><use href="#i-cal"/></svg><span><small>দুই দিনব্যাপী কর্মশালা</small>২৬ ও ২৭ ডিসেম্বর · বাণিজ্য ভবন</span></li>
+          <li><svg aria-hidden="true"><use href="#i-pin"/></svg><span><small>স্থান</small>রায়গঞ্জ, উত্তর দিনাজপুর</span></li>
+        </ul>
+        <button class="loader__enter" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></g></svg>
+          <span><b>প্রবেশ করুন</b><small>সংগীতসহ সম্পূর্ণ অনুষ্ঠানের তথ্য দেখুন</small></span>
+        </button>
+      </div>
     </div>
   </div>
 

@@ -132,15 +132,60 @@
   /* ======================================================================
      LOADER
      ====================================================================== */
-  function runLoader() {
+  /** "প্রবেশ করুন" button at the end of the loader. The visitor's tap is what
+   *  lets the browser start the music, so `onEnter` runs inside the click. */
+  function waitForEnter(loader, onEnter) {
+    return new Promise((resolve) => {
+      const inner = $('.loader__inner', loader);
+      const gate = $('.gate', loader);
+      const enter = gate && $('.loader__enter', gate);
+      if (!gate || !enter) { onEnter(); resolve(); return; }
+
+      enter.addEventListener('click', () => {
+        enter.disabled = true;
+        onEnter();
+        resolve();
+      }, { once: true });
+
+      loader.classList.add('is-gate');
+      loader.removeAttribute('aria-hidden'); // the card and button must be reachable
+      const show = () => {
+        inner.style.display = 'none';
+        gate.hidden = false;
+        enter.focus({ preventScroll: true });
+      };
+
+      if (!hasGSAP || reduceMotion) { show(); return; }
+
+      // Counter steps aside, then the poster card builds itself in
+      gsap.timeline()
+        .to(inner, { y: -30, opacity: 0, scale: 0.94, duration: 0.5, ease: 'power3.in' })
+        .add(show)
+        .from('.gate__poster', { y: 60, rotate: -10, opacity: 0, duration: 1.3, ease: 'expo.out' })
+        .fromTo('.gate__poster-frame',
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power4.inOut', clearProps: 'clipPath' }, '<')
+        .from('.gate__poster-frame img', { scale: 1.35, duration: 1.8, ease: 'expo.out' }, '<')
+        .from('.gate__stamp', { scale: 0, rotate: -140, duration: 1.2, ease: 'back.out(1.7)' }, '-=0.7')
+        .from('.gate__eyebrow, .gate__title, .gate__schools, .gate__artist', { y: 30, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.1 }, 0.75)
+        .from('.gate__list li', { x: -24, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.12 }, 1.15)
+        .from(enter, { y: 24, opacity: 0, scale: 0.9, duration: 0.9, ease: 'back.out(1.8)' }, 1.5);
+    });
+  }
+
+  function runLoader(onEnter = () => {}) {
     const loader = $('#loader');
     if (!loader) return Promise.resolve();
-    if (!hasGSAP || reduceMotion) {
-      loader.remove();
-      return Promise.resolve();
-    }
     loader.style.animation = 'none'; // JS takes over from the CSS safety net
     lockScroll(true);
+
+    if (!hasGSAP || reduceMotion) {
+      // No animation: show the finished loader with the enter button straight away
+      loader.classList.add('is-gate');
+      $('#loaderNum').textContent = bn(25);
+      $('#loaderBar').style.transform = 'scaleX(1)';
+      return waitForEnter(loader, onEnter).then(() => { loader.remove(); lockScroll(false); });
+    }
 
     const num = $('#loaderNum');
     const counter = { v: 0 };
@@ -161,9 +206,9 @@
         .to('#loaderBar', { scaleX: 1, duration: 1.8, ease: 'power2.inOut' }, 0);
     });
 
-    return Promise.all([counted, assetsReady]).then(() => new Promise((resolve) => {
+    return Promise.all([counted, assetsReady]).then(() => waitForEnter(loader, onEnter)).then(() => new Promise((resolve) => {
       gsap.timeline({ onComplete: () => { loader.remove(); lockScroll(false); } })
-        .to('.loader__inner', { y: -40, opacity: 0, duration: 0.6, ease: 'power3.in' })
+        .to(['.loader__inner', '.gate'], { y: -40, opacity: 0, duration: 0.6, ease: 'power3.in' })
         .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.1, ease: 'expo.inOut' }, '-=0.1')
         .add(resolve, '-=0.85'); // hero starts while the curtain lifts
     }));
@@ -797,7 +842,7 @@
     initScrollAnimations();
     initHeroParallax();
 
-    runLoader().then(() => {
+    runLoader(() => { if (music) music.tryPlay(); }).then(() => {
       if (heroTl) heroTl.play();
       if (hasST) ScrollTrigger.refresh();
       if (music) music.tryPlay().then((ok) => { if (!ok) music.armFallback(); });
