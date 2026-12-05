@@ -764,7 +764,9 @@
           if (userMuted || !audio.paused) return cleanup();
           play().then(cleanup, () => {}); // keep listening until it really starts
         };
-        const evts = ['pointerdown', 'keydown', 'touchstart'];
+        // Phones only grant sound permission at the END of a tap (touchend /
+        // pointerup / click), not at touchstart/pointerdown — listen to all.
+        const evts = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
         const cleanup = () => evts.forEach((ev) => document.removeEventListener(ev, resume, true));
         evts.forEach((ev) => document.addEventListener(ev, resume, true));
       },
