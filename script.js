@@ -705,6 +705,63 @@
   }
 
   /* ======================================================================
+     BACKGROUND MUSIC: starts at 1:00 after the loader, corner on/off toggle
+     ====================================================================== */
+  function initMusic() {
+    const audio = $('#bgMusic');
+    const btn = $('#musicToggle');
+    if (!audio || !btn) return null;
+    const START_AT = 60; // seconds
+    let userMuted = false;
+    audio.volume = 0.5; // 50% volume
+
+    const setUI = (playing) => {
+      btn.classList.toggle('is-playing', playing);
+      btn.setAttribute('aria-pressed', String(playing));
+      btn.setAttribute('aria-label', playing ? 'সংগীত বন্ধ করুন' : 'সংগীত চালু করুন');
+    };
+    setUI(true); // music is ON by default
+    const seekStart = () => { try { audio.currentTime = START_AT; } catch (e) { /* not ready yet */ } };
+    if (audio.readyState >= 1) seekStart();
+    else audio.addEventListener('loadedmetadata', seekStart, { once: true });
+
+    // loop back to 1:00 instead of the very beginning
+    audio.addEventListener('ended', () => { seekStart(); if (!userMuted) audio.play().catch(() => {}); });
+
+    const play = () => {
+      if (audio.currentTime < START_AT) seekStart();
+      return audio.play();
+    };
+
+    // Two states only: ON (music plays) and OFF (muted).
+    // The icon follows the visitor's choice, so one press always toggles it.
+    btn.addEventListener('click', () => {
+      userMuted = !userMuted;
+      setUI(!userMuted);
+      if (userMuted) audio.pause();
+      else play().catch(() => {});
+    });
+
+    return {
+      /** Try to start now; resolves true if sound is playing. */
+      tryPlay: () => (userMuted ? Promise.resolve(true) : play().then(() => true, () => false)),
+      /** Fallback: start on the visitor's first interaction anywhere. */
+      armFallback: () => {
+        if (userMuted || !audio.paused) return;
+        const resume = (e) => {
+          if (e.target.closest && e.target.closest('#musicToggle')) return cleanup();
+          if (userMuted || !audio.paused) return cleanup();
+          play().then(cleanup, () => {}); // keep listening until it really starts
+        };
+        const evts = ['pointerdown', 'keydown', 'touchstart'];
+        const cleanup = () => evts.forEach((ev) => document.removeEventListener(ev, resume, true));
+        evts.forEach((ev) => document.addEventListener(ev, resume, true));
+      },
+    };
+  }
+
+
+  /* ======================================================================
      BOOT
      ====================================================================== */
   function boot() {
@@ -720,6 +777,7 @@
     initTilt();
     initDialogs();
     initCountdown();
+    const music = initMusic();
 
     const heroTl = buildHeroIntro();
     initScrollAnimations();
@@ -728,6 +786,7 @@
     runLoader().then(() => {
       if (heroTl) heroTl.play();
       if (hasST) ScrollTrigger.refresh();
+      if (music) music.tryPlay().then((ok) => { if (!ok) music.armFallback(); });
     });
 
     // Recalculate trigger positions once fonts/images settle
