@@ -1419,12 +1419,12 @@ html:not(.js) .loader { display: none; }
 }
 .gate__poster .gate__stamp {
   /* reuse the white jubilee stamp, re-positioned on the poster corner */
-  right: -46px; bottom: -40px; width: 140px;
+  right: -40px; bottom: -34px; width: 70px; border-width: 3px; /* small, just touching the poster corner */
   rotate: 3deg; /* cancels the poster tilt so the stamp sits upright */
   border-color: var(--paper);
   box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .65);
 }
-.gate__stamp .jubilee__stamp-label { font-size: .8rem; }
+.gate__stamp .jubilee__stamp-label { display: none; }
 
 /* Info column */
 .gate__info { display: grid; justify-items: start; gap: 14px; text-align: left; }
@@ -1483,8 +1483,8 @@ html:not(.js) .loader { display: none; }
   .loader.is-gate { place-items: start center; }
   .gate { grid-template-columns: 1fr; justify-items: center; gap: 22px; padding-top: 28px; padding-bottom: 20px; }
   .gate__poster { width: min(46vw, 200px); }
-  .gate__poster .gate__stamp { width: 100px; right: -30px; bottom: -26px; border-width: 4px; }
-  .gate__stamp .jubilee__stamp-label { font-size: .62rem; }
+  .gate__poster .gate__stamp { width: 52px; right: -30px; bottom: -24px; border-width: 2px; }
+  .gate__stamp .jubilee__stamp-label { display: none; }
   .gate__info { justify-items: center; text-align: center; gap: 10px; }
   .gate__title { font-size: clamp(1.6rem, 7vw, 2.1rem); }
   .gate__list { gap: 8px; }
@@ -1493,7 +1493,7 @@ html:not(.js) .loader { display: none; }
 @media (max-width: 760px) and (max-height: 760px) {
   .gate { gap: 16px; padding-top: 20px; }
   .gate__poster { width: min(34vw, 140px); }
-  .gate__poster .gate__stamp { width: 82px; right: -26px; bottom: -20px; }
+  .gate__poster .gate__stamp { width: 44px; right: -26px; bottom: -20px; }
   .gate__stamp .jubilee__stamp-label { display: none; }
   .gate__list li:last-child { display: none; } /* স্থান row: venues are already named above */
   .gate__eyebrow { display: none; }
